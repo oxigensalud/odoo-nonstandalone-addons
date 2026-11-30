@@ -720,6 +720,29 @@ class TestSpmsVerificationTransport(SavepointComponentCase):
         self.assertEqual(record.state, "pending")
         self.assertGreater(record.priority, DEFAULT_PRIORITY)
 
+    def test_polls_run_on_their_own_channel(self):
+        # the job runner caps the polls only through this name in the
+        # channels line of the Odoo configuration
+        with mock.patch(CLIENT_PATH) as factory:
+            self.env["edi.exchange.record"]._cron_l10n_pt_spms_verification_update()
+        factory.assert_not_called()
+        jobs = self.env["queue.job"].search(
+            [("method_name", "=", "action_l10n_pt_spms_verification_poll")]
+        )
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs.channel, "root.spms_verification")
+
+    def test_requeued_poll_moves_to_its_own_channel(self):
+        # a failed poll queued on the root channel, before the module had a
+        # channel of its own, moves to it once the next run re-activates it
+        record = self._fail_queued_poll()
+        record.channel = "root"
+        with mock.patch(CLIENT_PATH) as factory:
+            self.env["edi.exchange.record"]._cron_l10n_pt_spms_verification_update()
+        factory.assert_not_called()
+        self.assertEqual(record.state, "pending")
+        self.assertEqual(record.channel, "root.spms_verification")
+
     def test_failed_poll_of_settled_invoice_left_alone(self):
         # the failed job of an invoice verified meanwhile is not revived
         record = self._fail_queued_poll()

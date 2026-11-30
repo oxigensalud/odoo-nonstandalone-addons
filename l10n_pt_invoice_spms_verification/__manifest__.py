@@ -4,7 +4,7 @@
 {
     "name": "SPMS Invoice Verification",
     "summary": "SPMS verification results log and credit/debit note generation",
-    "version": "14.0.1.1.0",
+    "version": "14.0.1.1.1",
     "development_status": "Beta",
     "license": "AGPL-3",
     "author": "Oxigen Salud SA, NuoBiT Solutions SL",
@@ -22,6 +22,7 @@
         "security/ir.model.access.csv",
         "data/edi.xml",
         "data/cron.xml",
+        "data/queue_job.xml",
         "views/account_move_views.xml",
         "views/edi_exchange_record_views.xml",
         "views/spms_invoice_verification_error_type_views.xml",
