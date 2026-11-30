@@ -16,9 +16,13 @@
   on a software failure, stays visible under *Queue → Jobs*, and the
   next run re-activates that same job rather than queueing another.
   These jobs go behind every other waiting job, so a CCF that does not
-  answer holds up the rest of the queue for one question at most. To
-  pause the polling, deactivate the scheduled action — never uninstall
-  the module just to stop the calls.
+  answer holds up the rest of the queue for one question at most. They
+  run on the job channel `root.spms_verification`, which the module
+  creates: give it its capacity in the `channels` line of the Odoo
+  configuration, `root.spms_verification:1` for one question at a
+  time; a channel left out of that line runs within the capacity of
+  `root`. To pause the polling, deactivate the scheduled action — never
+  uninstall the module just to stop the calls.
 - Set the *SPMS Adjustment Limit* on the company (SPMS page of the
   company form, visible to users with *Administration / Settings*): the
   largest difference,

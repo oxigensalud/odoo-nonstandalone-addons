@@ -124,6 +124,12 @@ class EdiExchangeRecord(models.Model):
             if exchange._l10n_pt_spms_verification_expected():
                 exchange.exchange_create_ack_record(edi_exchange_state="input_pending")
         failed_polls = self._l10n_pt_spms_verification_failed_polls()
+        functions = self.env["queue.job.function"]
+        poll_channel = functions.job_config(
+            functions.job_function_name(
+                self._name, "action_l10n_pt_spms_verification_poll"
+            )
+        ).channel
         results = self.search(
             [
                 ("backend_id", "=", backend.id),
@@ -141,7 +147,8 @@ class EdiExchangeRecord(models.Model):
                 continue
             failed = failed_polls.get(result.id)
             if failed:
-                failed.write({"priority": POLL_PRIORITY})
+                # queue_job sets the channel of a job only when it creates it
+                failed.write({"priority": POLL_PRIORITY, "channel": poll_channel})
                 failed.requeue()
             else:
                 result.with_delay(

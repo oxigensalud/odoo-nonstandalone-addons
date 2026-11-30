@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 NuoBiT Solutions SL - Deniz Gallo <dgallo@nuobit.com>
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="channel_spms_verification" model="queue.job.channel">
+        <field name="name">spms_verification</field>
+        <field name="parent_id" ref="queue_job.channel_root" />
+    </record>
+    <record id="job_function_spms_verification_poll" model="queue.job.function">
+        <field name="model_id" ref="edi_oca.model_edi_exchange_record" />
+        <field name="method">action_l10n_pt_spms_verification_poll</field>
+        <field name="channel_id" ref="channel_spms_verification" />
+    </record>
+</odoo>
